@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompting · For devs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formación interna, clara y tranquila; estilo instman.
+   IDEA: una baraja de estudio con tres mesas: aprender, identificar, construir.
+   PICTURE: las tarjetas flip son la imagen del nivel 1; el prompt subrayado, la del 2.
+   COLOUR and TYPE: Maven Pro, cabecera azul claro, iconos de línea gris, un color por patrón.
+   LAYOUT: cabecera con pestañas; contenido en una columna amplia, rejilla de tarjetas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15181b);--ink:light-dark(#1d1d1b,#ececea);--mut:light-dark(#4a4a49,#b4b4b0);
+--line:light-dark(#e3e3e3,#33373b);--ico:light-dark(#8c8c8c,#9a9a96);--surf:light-dark(#f7f8f9,#1c2024);
+--hd:light-dark(#dcecf7,#10293d);--hdi:light-dark(#14476b,#e3f0f9);
+--per:light-dark(#8547ad,#b98ad8);--qr:light-dark(#00897c,#3fd6c8);--cv:light-dark(#c96f08,#f7a440);
+--aud:light-dark(#9e005d,#e46aac);--fi:light-dark(#1f6f9f,#6cb4e0);
+--a1:light-dark(#6a3a8c,#c9a3e3);--a2:light-dark(#00695f,#6fe3d8);--a3:light-dark(#a35a06,#ffbf73);--a4:light-dark(#7d004a,#f08fc2);--a5:light-dark(#18587f,#93c9ea);
+--ok:light-dark(#00897c,#3fd6c8);--ko:light-dark(#c0392b,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Maven Pro",system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+header{background:var(--hd);color:var(--hdi);padding:28px max(5vw,16px) 0}
+header .in,.band{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.5vw,44px);font-weight:700}
+h1 span{font-weight:500;opacity:.7}
+.sub{margin:8px 0 20px;max-width:66ch;color:var(--hdi);opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:12px 18px;border-radius:10px 10px 0 0;color:var(--hdi);text-decoration:none;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,.card:focus-visible,textarea:focus-visible{outline:2px solid var(--fi);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.bar h2{font-size:24px}
+.muted{color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--fi);border-color:var(--fi);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d1a24}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#0d1a24}}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border:0;background:var(--bg);cursor:pointer;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--fi) 14%,var(--bg));color:var(--ink)}
+.ico{width:28px;height:28px;stroke:var(--ico);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* tarjetas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+.card{perspective:1400px;cursor:pointer;border-radius:16px}
+.inner{display:grid;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.on .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;background:var(--bg);padding:22px;display:flex;flex-direction:column;gap:12px}
+.front{min-height:280px}.front>.small{margin-top:auto}
+.front .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill{font-size:13px;padding:2px 10px;border-radius:12px;border:1px solid var(--line);color:var(--mut)}
+.front h3{font-size:25px;color:var(--c)}
+.front .es{color:var(--mut);margin-top:6px}
+.front .ico{width:56px;height:56px}
+.back{transform:rotateY(180deg);background:var(--surf)}
+.back h3{font-size:18px;color:var(--c)}
+.formula{background:color-mix(in srgb,var(--c) 12%,var(--bg));border-radius:10px;padding:10px 12px;font-weight:500}
+.lbl{font-size:13px;font-weight:700;color:var(--c);margin-bottom:2px}
+.back p{margin:0;font-size:15px}
+.ex{font-style:italic;font-size:14px!important;color:var(--mut)}
+.know{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.know .btn{flex:1;font-size:14px;min-height:40px}
+.know .btn.sel{background:var(--c);border-color:var(--c);color:var(--bg)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok)}
+.prog{display:flex;align-items:center;gap:10px}
+.track{width:140px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.tips{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.tips div{border:1px solid var(--line);border-radius:12px;padding:16px}
+.tips b{display:block;margin-bottom:4px}
+/* nivel 2 */
+.quiz{max-width:920px}
+.prompt{font-size:clamp(17px,2vw,20px);line-height:1.6;border:1px solid var(--line);border-left:5px solid var(--ico);border-radius:12px;padding:22px 24px;background:var(--surf);margin:0 0 18px}
+mark{background:color-mix(in srgb,var(--c) 20%,transparent);color:inherit;border-bottom:2px solid var(--c);border-radius:3px;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.gl{font-size:13px;font-weight:700;color:var(--mut);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.chip.ok{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 35%,transparent)}
+.chip.miss{border-style:dashed;border-color:var(--ok)}
+.chip.bad{border-color:var(--ko);text-decoration:line-through}
+.fb{border-radius:12px;padding:18px 20px;margin-bottom:18px;border:1px solid var(--line)}
+.fb h3{font-size:20px;margin-bottom:6px}
+.fb.fy h3{color:var(--ok)}.fb.fn h3{color:var(--ko)}
+.fb p{margin:6px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{font-weight:700;font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:10px}
+.hbar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0}
+.hbar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--c)}
+.hbar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1;color:var(--fi)}
+/* nivel 3 */
+.l3{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px}
+.cases{display:flex;flex-direction:column;gap:8px}
+.case{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:44px}
+.case[aria-current=true]{border-color:var(--fi);background:color-mix(in srgb,var(--fi) 10%,var(--bg));font-weight:600}
+.case .done{color:var(--ok);font-size:13px;display:block;font-weight:500}
+.scen{font-size:18px;margin:6px 0 16px}
+textarea{width:100%;min-height:170px;font-size:16px;line-height:1.5;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);resize:vertical}
+.res{margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.y{color:var(--ok);font-weight:700}.n{color:var(--ko);font-weight:700}
+@media(max-width:760px){.l3{grid-template-columns:minmax(0,1fr)}.cases{flex-direction:row;overflow-x:auto;padding-bottom:4px}.case{flex:none;width:200px}}
+@media(max-width:600px){nav a{padding:10px 12px;font-size:15px}.prompt{padding:16px}.hbar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 2em}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){.inner,.track i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+  <h1>Patrones de prompting <span>· For devs</span></h1>
+  <p class="sub">Los 5 patrones básicos y 4 avanzados pensados para programar con IA: Template, Recipe, Few-shot y Alternative Approaches. Aprende cada uno, identifícalo en prompts reales de desarrollo y construye los tuyos.</p>
+  <nav id="nav">
+    <a href="#aprende">Nivel 1 · Aprende</a>
+    <a href="#identifica">Nivel 2 · Identifica</a>
+    <a href="#construye">Nivel 3 · Construye</a>
+  </nav>
+</div></header>
+
+<main>
+<section id="aprende" class="band">
+  <div class="bar">
+    <div><h2>Tarjetas de patrones</h2><p class="muted" style="margin:4px 0 0">Toca una tarjeta para darle la vuelta. Marca las que ya dominas.</p></div>
+    <div class="row"><div class="seg" id="flt"></div><div class="prog"><span id="kn" class="small"></span><span class="track"><i id="knb"></i></span></div>
+    <button class="btn" id="flipall">Voltear todas</button></div>
+  </div>
+  <div class="grid" id="cards"></div>
+  <div class="tips" id="tips"></div>
+</section>
+
+<section id="identifica" class="band" hidden>
+  <div class="quiz">
+    <div class="bar"><div class="row"><h2>¿Qué patrón es?</h2><div class="seg" id="mode"></div></div><span class="score" id="sc"></span></div>
+    <div id="qz"></div>
+  </div>
+</section>
+
+<section id="construye" class="band" hidden>
+  <div class="bar"><div><h2>Construye tu prompt</h2><p class="muted" style="margin:4px 0 0">Elige un caso, decide qué patrones combinar y escribe el prompt. Luego compáralo con una versión de referencia.</p></div></div>
+  <div class="l3"><div class="cases" id="cases"></div><div id="build"></div></div>
+</section>
+<p class="band small" style="padding-top:0">Los ejemplos de desarrollo son casos inventados para practicar; los ejemplos de los 5 patrones básicos proceden del documento original.</p>
+</main>
+
+<script>
+{
+const V='dev';
+const BASIC=['per','qr','cv','aud','fi'];
+const ADV={dev:['tpl','rec','few','alt'],full:['tpl','rec','few','alt','cot','fcl','afi','menu','out','tail','sem','meta','game','react']}[V];
+const EN=new Set([...BASIC,...ADV]);
+const IC={
+per:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M9.5 16.5l2.5 2 2.5-2"/>',
+qr:'<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20.5 20.5"/><path d="M8 10.5h5M10.5 8v5"/>',
+cv:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M7.5 9l1.6 1.6L12 7.8M7.5 15l1.6 1.6L12 13.8M14.5 9.5h3M14.5 15.5h3"/>',
+aud:'<circle cx="9" cy="9" r="3"/><path d="M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16.3 13.3c2.6.4 4.7 2.9 4.7 5.7"/>',
+fi:'<path d="M4 4.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9.5L6 17.5v-3H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/><path d="M8 8.3a1.6 1.6 0 1 1 2 1.5v1"/><path d="M10 12.6v.1"/><path d="M19 9.5h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5l-3-2.5h-3"/>',
+tpl:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h5" stroke-dasharray="2 1.6"/>',
+rec:'<path d="M5 5h2M5 12h2M5 19h2"/><path d="M10 5h9M10 12h9M10 19h5"/><path d="M17 17l2 2 3-3"/>',
+few:'<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="3" y="15" width="6" height="5" rx="1"/><path d="M10 6.5h4M10 17.5h4"/><path d="M13 5l1.5 1.5L13 8M13 16l1.5 1.5L13 19"/><rect x="16" y="4" width="5" height="5" rx="1"/><rect x="16" y="15" width="5" height="5" rx="1" stroke-dasharray="2 1.5"/>',
+alt:'<path d="M12 21v-7"/><path d="M12 14L6 8M12 14l6-6M12 14V5"/><path d="M4 9.5V6.5h3M20 9.5V6.5h-3M10.5 6.5L12 5l1.5 1.5"/>',
+cot:'<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/><path d="M5 7V5h14v2"/>',
+fcl:'<rect x="4" y="3" width="14" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/><circle cx="17" cy="17" r="3.2"/><path d="M19.3 19.3L21.5 21.5"/>',
+afi:'<path d="M4 19V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8z"/><path d="M8 10.5h.1M12 10.5h.1M16 10.5h.1"/>',
+menu:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l2 2-2 2M11 14h5"/>',
+out:'<path d="M4 5h4M7 10h5M7 15h5M10 19.5h6"/><path d="M5 5v10h2M8 15v4.5h2"/>',
+tail:'<path d="M4 6h16M4 11h16M4 16h9"/><path d="M15 17.5h5M17.5 15v5"/>',
+sem:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+meta:'<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/><path d="M13.5 5l-3 14"/>',
+game:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3"/><path d="M15.5 12h.1M18 13.5h.1"/>',
+react:'<path d="M12 4a8 8 0 1 1-7.4 5"/><path d="M4 4v5h5"/><circle cx="12" cy="12" r="2.2"/>'};
+const icon=id=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`;
+const P_ALL=[
+{id:'per',g:'b',n:'Persona',es:'La IA adopta un rol',f:'Actúa como [rol]. [Haz la tarea].',what:'Le das a la IA un rol experto (o un personaje) para que responda con su criterio, vocabulario y foco.',tell:'«Actúa como…», «Eres un…»',doc:'Actúa como un nutricionista: te diré lo que como y tú valorarás mis elecciones.',dev:'Actúa como un revisor de seguridad experto en OWASP. Revisa este endpoint de login y señala vulnerabilidades.'},
+{id:'qr',g:'b',n:'Question Refinement',es:'Refinar la pregunta',f:'Cada vez que pregunte sobre [X], sugiéreme una versión mejor de la pregunta.',what:'Una regla fija: antes de responder, la IA mejora tu pregunta para que sea más precisa o más útil.',tell:'«Cada vez que…», «sugiere una versión mejor de mi pregunta»',doc:'Cada vez que pregunte sobre dietas, sugiere una versión mejor que ponga el foco en hábitos saludables.',dev:'Cada vez que te pida generar código, sugiéreme una versión mejor de la petición que indique lenguaje, versión y criterios de aceptación.'},
+{id:'cv',g:'b',n:'Cognitive Verifier',es:'Verificador cognitivo',f:'Cuando te pida [X]: genera preguntas adicionales y combina mis respuestas para dar la respuesta final.',what:'La IA descompone una pregunta en subpreguntas y combina tus respuestas para dar una respuesta mejor.',tell:'«genera preguntas adicionales», «combina mis respuestas»',doc:'Cuando te pida una receta, pregúntame por los ingredientes y utensilios que tengo y combina las respuestas.',dev:'Cuando te pida diagnosticar un bug, genera preguntas sobre entorno, versión y logs, y combina mis respuestas para dar la causa más probable.'},
+{id:'aud',g:'b',n:'Audience Persona',es:'Persona de la audiencia',f:'Explícame [X]. Asume que soy [perfil].',what:'Defines quién va a recibir la respuesta para que la IA ajuste el nivel, el vocabulario y los ejemplos.',tell:'«Asume que soy…», «para alguien que…»',doc:'Explícame los modelos de lenguaje. Asume que soy un pájaro.',dev:'Explica qué hace este microservicio de facturación. Asume que soy una product owner sin conocimientos de Java.'},
+{id:'fi',g:'b',n:'Flipped Interaction',es:'Interacción invertida',f:'Hazme preguntas para lograr [objetivo] hasta que [condición]. Hazme la primera pregunta.',what:'La IA lleva la conversación: te entrevista, normalmente de una pregunta en una, hasta tener lo que necesita.',tell:'«Hazme preguntas…», «una a una», «hasta que…», «hazme la primera»',doc:'Hazme preguntas, de una en una, para diagnosticar mi problema de Internet hasta identificar las dos causas más probables.',dev:'Quiero redactar la spec de una funcionalidad. Hazme preguntas, de una en una, hasta tener criterios de aceptación y casos borde. Hazme la primera.'},
+{id:'tpl',g:'a',c:'a5',n:'Template',es:'Plantilla de salida',f:'Usa esta plantilla. Las palabras en MAYÚSCULAS son marcadores: rellénalos y respeta el formato.',what:'Fijas la forma exacta de la salida con una plantilla y marcadores que la IA rellena.',tell:'«usa esta plantilla», «marcadores», «respeta el formato»',doc:'Presenta cada libro con esta plantilla: TÍTULO · AUTOR · RESUMEN EN UNA LÍNEA.',dev:'Describe cada endpoint con esta plantilla: MÉTODO RUTA · DESCRIPCIÓN · ERRORES. Rellena solo los marcadores en mayúsculas.'},
+{id:'rec',g:'a',c:'a2',n:'Recipe',es:'Receta de pasos',f:'Quiero lograr [objetivo]. Sé que necesito [pasos A, B, C]. Dame la secuencia completa, añade los pasos que falten y quita los innecesarios.',what:'Das los pasos que conoces y la IA completa la secuencia, rellenando huecos y señalando lo que sobra.',tell:'«sé que necesito…», «completa los pasos que faltan», «secuencia completa»',doc:'Quiero ir en coche de Madrid a Lisboa. Sé que quiero parar en Mérida. Dame la ruta completa con los pasos que faltan.',dev:'Quiero desplegar este servicio en Kubernetes. Sé que necesito un Dockerfile, un Deployment y un Ingress. Dame la secuencia completa y añade lo que falte.'},
+{id:'few',g:'a',c:'a3',n:'Few-shot',es:'Pocos ejemplos',f:'«[entrada 1]» → «[salida 1]». «[entrada 2]» → «[salida 2]». «[caso nuevo]» →',what:'Le enseñas el patrón con ejemplos resueltos de entrada y salida, y la IA lo aplica al caso nuevo sin necesidad de explicar la regla.',tell:'pares «entrada → salida», «Ejemplo 1…», «sigue el mismo formato»',doc:'«Llegó roto» → negativo. «Me encanta» → positivo. «Cumple sin más» →',dev:'«arreglo login» → «fix(auth): corrige el error de sesión». «nuevo botón export» → «feat(informes): añade exportar a CSV». «subo versión de libs» →'},
+{id:'alt',g:'a',c:'a1',n:'Alternative Approaches',es:'Enfoques alternativos',f:'Para [tarea], si hay otras formas de hacerlo, enuméralas y compara sus ventajas e inconvenientes con la mía.',what:'La IA propone alternativas a tu enfoque y las compara antes de que te comprometas con una.',tell:'«dame alternativas», «otras formas de…», «compara ventajas e inconvenientes»',doc:'Quiero aprender inglés con una app. Si hay otras formas de conseguirlo, compáralas con la mía.',dev:'Quiero cachear esta API con Redis. Si hay otras formas de resolverlo, enuméralas y compara pros y contras con mi propuesta.'},
+{id:'cot',g:'a',c:'a4',n:'Chain of Thought',es:'Cadena de razonamiento',f:'Resuelve [problema] razonando paso a paso. Explica tu razonamiento antes de dar la respuesta.',what:'La IA explicita los pasos intermedios antes de concluir. Mejora la precisión en problemas con lógica o cálculo.',tell:'«paso a paso», «explica tu razonamiento antes de…»',doc:'Tengo 3 cajas de 12 huevos y uso 7. ¿Cuántos quedan? Razona paso a paso.',dev:'Calcula la complejidad de esta función recursiva. Razona paso a paso antes de dar el resultado en notación O.'},
+{id:'fcl',g:'a',c:'a5',n:'Fact Check List',es:'Lista de verificación',f:'Al final de tu respuesta, enumera los hechos clave en los que se apoya y que habría que verificar.',what:'La IA añade la lista de hechos en los que se basa su respuesta para que puedas comprobarlos. Útil contra las alucinaciones.',tell:'«enumera los hechos que debería verificar»',doc:'Resume la historia de Internet. Al final, enumera los hechos y fechas que debería verificar.',dev:'Explícame qué cambia en la versión 3 de esta librería. Al final, enumera los hechos (versiones, APIs, fechas) que debería verificar en la documentación oficial.'},
+{id:'afi',g:'a',c:'a2',n:'Ask for Input',es:'Pide el dato',f:'[Reglas o tarea]. Ahora pídeme el primer [dato].',what:'Defines reglas o un formato y la IA espera a que le des el primer dato al que aplicarlas. No te entrevista: solo pide la entrada.',tell:'«pídeme el primer…»',doc:'Te daré frases en inglés y me las corregirás explicando cada error. Pídeme la primera frase.',dev:'Te pasaré funciones de JavaScript y las convertirás a TypeScript sin any. Pídeme la primera función.'},
+{id:'menu',g:'a',c:'a3',n:'Menu Actions',es:'Acciones de menú',f:'Cuando escriba [comando], haz [acción]. Cuando escriba [otro comando], haz [otra acción].',what:'Creas tu propio menú de comandos cortos que disparan acciones durante la conversación.',tell:'«cuando escriba X, haz Y»',doc:'Cuando escriba «añadir X», añádelo a mi lista de la compra; cuando escriba «lista», muéstrala ordenada.',dev:'Cuando escriba /test, genera tests del último código; cuando escriba /doc, añade JSDoc; cuando escriba /review, revísalo.'},
+{id:'out',g:'a',c:'a1',n:'Outline Expansion',es:'Expansión de esquema',f:'Genera un esquema con viñetas de [tema]. Luego pregúntame qué viñeta desarrollar y crea un esquema nuevo para ella.',what:'Construyes un contenido grande poco a poco: esquema, eliges un punto, se expande, y así sucesivamente.',tell:'«esquema con viñetas», «pregúntame qué viñeta desarrollar»',doc:'Genera un esquema con viñetas para un libro de jardinería urbana y pregúntame qué viñeta desarrollar.',dev:'Genera un esquema con viñetas del documento de arquitectura y pregúntame qué apartado quiero desarrollar.'},
+{id:'tail',g:'a',c:'a4',n:'Tail Generation',es:'Generación de cola',f:'Al final de cada respuesta, [repite estas reglas / pregúntame qué hacer a continuación].',what:'Añades una «cola» fija a cada respuesta: mantiene el contexto en conversaciones largas o propone el siguiente paso.',tell:'«al final de cada respuesta…», «termina siempre con…»',doc:'Al final de cada respuesta, recuérdame en qué capítulo vamos y pregúntame si seguimos.',dev:'Al final de cada respuesta, repite las reglas de estilo acordadas y pregúntame cuál es la siguiente clase.'},
+{id:'sem',g:'a',c:'a5',n:'Semantic Filter',es:'Filtro semántico',f:'Filtra este texto: elimina [tipo de información] (o conserva solo [tipo]).',what:'La IA filtra un texto para quitar, o conservar solo, un tipo de información: datos personales, ruido, redundancias…',tell:'«filtra», «elimina cualquier…», «conserva solo…»',doc:'Filtra este texto y elimina cualquier mención a nombres o lugares.',dev:'Filtra este log y elimina cualquier dato personal (DNI, correos, teléfonos) antes de compartirlo con el proveedor.'},
+{id:'meta',g:'a',c:'a2',n:'Meta Language Creation',es:'Crear un metalenguaje',f:'Cuando escriba [notación], quiero decir [significado].',what:'Defines una notación propia que la IA interpretará. A diferencia de Menu Actions, no dispara una acción: le da significado a lo que escribes.',tell:'«cuando escriba X, quiero decir Y»',doc:'Cuando escriba «A, B, 2h», quiero decir un trayecto de A a B que dura dos horas.',dev:'Cuando escriba «Usuario 1-* Pedido», quiero decir una relación uno a muchos entre entidades.'},
+{id:'game',g:'a',c:'a3',n:'Game Play',es:'Juego',f:'Vamos a jugar a un juego sobre [tema]. Las reglas son [reglas].',what:'Conviertes una práctica en un juego con reglas que la IA dirige y puntúa.',tell:'«vamos a jugar», «las reglas son…»',doc:'Vamos a jugar a adivinar palabras: tú das una definición y yo adivino la palabra.',dev:'Vamos a jugar a «caza el bug»: me enseñas código con un error sutil, yo lo busco y tú me puntúas.'},
+{id:'react',g:'a',c:'a1',n:'ReAct',es:'Razonar y actuar',f:'Para [tarea], alterna Pensamiento → Acción (herramienta) → Observación hasta llegar a la respuesta.',what:'La IA razona, decide qué herramienta usar, observa el resultado y repite. Es la base de los agentes.',tell:'«Pensamiento / Acción / Observación», «tienes estas herramientas»',doc:'Para saber qué tiempo hará el sábado: Pensamiento: necesito la previsión. Acción: buscar. Observación: …',dev:'Tienes estas herramientas: ejecutar_tests, leer_fichero. Para arreglar el test, alterna Pensamiento, Acción y Observación hasta que pase.'}];
+const P=P_ALL.filter(p=>EN.has(p.id));P.forEach(p=>p.c=p.c||p.id);
+const by=Object.fromEntries(P.map(p=>[p.id,p]));
+const col=id=>`var(--${by[id].c})`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mark=(t,k)=>{const r=[];for(const[ph,id]of k){if(!by[id])continue;const i=t.indexOf(ph);if(i>-1)r.push([i,i+ph.length,id])}r.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const[s,e,id]of r){if(s<p)continue;o+=esc(t.slice(p,s))+`<mark style="--c:${col(id)}">${esc(t.slice(s,e))}</mark>`;p=e}return o+esc(t.slice(p))};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('pp-'+V+'-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('pp-'+V+'-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const names=a=>a.map(x=>by[x].n).join(' + ');
+const chipRows=(ids,fn)=>{const g=[['Básicos',ids.filter(i=>by[i].g==='b')],['Avanzados',ids.filter(i=>by[i].g==='a')]].filter(x=>x[1].length);
+return g.length>1?g.map(([l,a])=>`<div class="gl">${l}</div><div class="chips">${a.map(fn).join('')}</div>`).join(''):`<div class="chips">${g[0][1].map(fn).join('')}</div>`};
+
+/* ---------- Nivel 1 ---------- */
+const TIPS=[
+[['per','aud'],'Persona y Audience Persona','Persona define quién habla (la IA). Audience Persona define quién escucha (tú o tu público).'],
+[['cv','fi'],'Cognitive Verifier y Flipped Interaction','En el primero, la IA hace subpreguntas para responder mejor a una pregunta. En el segundo, lleva la entrevista hasta lograr un objetivo.'],
+[['qr','alt'],'Question Refinement y Alternative Approaches','El primero mejora tu pregunta; el segundo mejora tu solución, poniendo otras opciones sobre la mesa.'],
+[['tpl','few'],'Template y Few-shot','Template da la forma con marcadores; Few-shot da ejemplos resueltos. Juntos dan la salida más predecible.'],
+[['afi','fi'],'Ask for Input y Flipped Interaction','Ask for Input pide un dato para procesarlo. Flipped Interaction te entrevista para reunir información.'],
+[['menu','meta'],'Menu Actions y Meta Language','«Cuando escriba X, haz Y» es un menú. «Cuando escriba X, quiero decir Y» es un metalenguaje.'],
+[['tail','fcl'],'Tail Generation y Fact Check List','Las dos añaden algo al final, pero Fact Check List añade solo los hechos que hay que verificar.'],
+[['cot','react'],'Chain of Thought y ReAct','Chain of Thought solo razona. ReAct razona y además actúa con herramientas, observando cada resultado.']].filter(t=>t[0].every(i=>EN.has(i)));
+document.getElementById('tips').innerHTML=TIPS.map(t=>`<div><b>${t[1]}</b><span class="muted">${t[2]}</span></div>`).join('');
+const known=store.get('known',{});let flt='all';
+const cards=document.getElementById('cards'),fltEl=document.getElementById('flt');
+const nb=P.filter(p=>p.g==='b').length,na=P.length-nb;
+fltEl.innerHTML=[['all',`Todos (${P.length})`],['b',`Básicos (${nb})`],['a',`Avanzados (${na})`]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===flt}">${l}</button>`).join('');
+fltEl.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;fltEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCards()};
+const renderCards=()=>{
+cards.innerHTML=P.filter(p=>flt==='all'||p.g===flt).map(p=>`<div class="card" role="button" tabindex="0" aria-label="${p.n}: voltear" style="--c:${col(p.id)}" data-id="${p.id}"><div class="inner">
+<div class="face front"><div class="top">${icon(p.id)}<span class="pill">${p.g==='b'?'Básico':'Avanzado'}</span></div><div><h3>${p.n}</h3><p class="es">${p.es}</p></div>
+<div class="small">${known[p.id]==='y'?'<span class="tag">✓ Dominada</span>':known[p.id]==='r'?'<span class="tag" style="color:var(--cv)">↻ Para repasar</span>':'Toca para ver la fórmula'}</div></div>
+<div class="face back"><h3>${p.n}</h3><div class="formula">${esc(p.f)}</div>
+<div><div class="lbl">Qué hace</div><p>${p.what}</p></div>
+<div><div class="lbl">Frases que lo delatan</div><p>${p.tell}</p></div>
+<div><div class="lbl">${p.g==='b'?'Del documento':'Ejemplo general'}</div><p class="ex">${esc(p.doc)}</p></div>
+<div><div class="lbl">En desarrollo con IA</div><p class="ex">${esc(p.dev)}</p></div>
+<div class="know"><button class="btn ${known[p.id]==='y'?'sel':''}" data-k="y">✓ La sé</button><button class="btn ${known[p.id]==='r'?'sel':''}" data-k="r">↻ Repasar</button></div></div>
+</div></div>`).join('');
+const n=P.filter(p=>known[p.id]==='y').length;
+document.getElementById('kn').textContent=`${n} de ${P.length} dominadas`;
+document.getElementById('knb').style.width=n/P.length*100+'%';};
+renderCards();
+const flip=c=>c.classList.toggle('on');
+cards.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const b=e.target.closest('[data-k]');
+if(b){e.stopPropagation();const id=c.dataset.id;known[id]=known[id]===b.dataset.k?undefined:b.dataset.k;store.set('known',known);renderCards();cards.querySelector(`[data-id=${id}]`)?.classList.add('on');return}flip(c)});
+cards.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(c)}});
+document.getElementById('flipall').onclick=()=>{const all=[...cards.children],on=all.every(c=>c.classList.contains('on'));all.forEach(c=>c.classList.toggle('on',!on))};
+
+/* ---------- Nivel 2 ---------- */
+const Q_ALL=[
+{t:'Actúa como un arquitecto de software experto en DDD. Revisa la estructura de paquetes de este repositorio y propón cómo dividirlo en bounded contexts.',a:['per'],k:[['Actúa como un arquitecto de software experto en DDD','per']],w:'La IA adopta un rol experto concreto que enfoca la revisión. No se define audiencia ni hay preguntas.',tip:'Añade el formato de salida: «devuélvelo como tabla con contexto, paquetes y dependencias».'},
+{t:'Explícame qué hace este script de despliegue en Bash. Asume que soy una analista funcional que nunca ha usado la terminal.',a:['aud'],k:[['Asume que soy una analista funcional que nunca ha usado la terminal','aud']],w:'Lo que defines es quién recibe la explicación, no quién la da: Audience Persona.',tip:'Pide un resumen de una línea al principio y una analogía.'},
+{t:'Quiero configurar un pipeline de CI/CD para mi proyecto Node. Hazme preguntas de una en una hasta que tengas claro el proveedor de Git, los entornos y los tests que deben pasar. Hazme la primera pregunta.',a:['fi'],k:[['Hazme preguntas de una en una','fi'],['hasta que tengas claro el proveedor de Git, los entornos y los tests que deben pasar','fi'],['Hazme la primera pregunta','fi']],w:'La IA lleva la conversación: tiene un objetivo, una condición de parada y pregunta de una en una.',tip:'Di qué quieres al final: «después, genera el YAML del pipeline».'},
+{t:'Cada vez que te pida una consulta SQL, sugiéreme una versión mejor de mi petición que incluya el motor de base de datos, el volumen de datos y los índices disponibles. Pregúntame si quiero usar tu versión.',a:['qr'],k:[['Cada vez que te pida una consulta SQL','qr'],['sugiéreme una versión mejor de mi petición','qr'],['Pregúntame si quiero usar tu versión','qr']],w:'Es una regla fija que mejora tus peticiones antes de ejecutarlas. El «pregúntame si quiero usarla» solo pide confirmar la versión, no la convierte en Flipped Interaction.',tip:'Haz que la versión propuesta indique también el dialecto (PostgreSQL 16, Oracle 19c…).'},
+{t:'Cuando te pida estimar el esfuerzo de una historia de usuario, sigue estas reglas: genera varias preguntas adicionales sobre el alcance, las integraciones y la deuda técnica afectada, y combina mis respuestas para dar la estimación final.',a:['cv'],k:[['genera varias preguntas adicionales','cv'],['combina mis respuestas para dar la estimación final','cv']],w:'La IA descompone una pregunta grande en subpreguntas y luego las combina: la firma del Cognitive Verifier.',tip:'Pide la estimación como rango (optimista, probable, pesimista) y con los supuestos explícitos.'},
+{t:'Actúa como un QA senior especializado en APIs REST. Antes de escribir los tests de este endpoint, genera las preguntas que necesitas sobre contratos, códigos de error y datos de prueba, y combina mis respuestas para diseñar la batería de tests.',a:['per','cv'],k:[['Actúa como un QA senior especializado en APIs REST','per'],['genera las preguntas que necesitas','cv'],['combina mis respuestas para diseñar la batería de tests','cv']],w:'Un rol experto (Persona) más subpreguntas que se combinan en el resultado (Cognitive Verifier).',tip:'Fija el framework: «en JUnit 5 con RestAssured» o «en pytest».'},
+{t:'Actúa como una mentora de backend. Explícame la diferencia entre colas y eventos en nuestra arquitectura. Asume que soy una desarrolladora junior que viene de frontend.',a:['per','aud'],k:[['Actúa como una mentora de backend','per'],['Asume que soy una desarrolladora junior que viene de frontend','aud']],w:'Define a la vez quién explica (Persona) y a quién se le explica (Audience Persona).',tip:'Pide un ejemplo de vuestro dominio y un diagrama en Mermaid.'},
+{t:'Actúa como una product owner experta en Spec-Driven Development. Quiero escribir la spec del módulo de gestión de bajas: hazme preguntas, una cada vez, hasta tener objetivos, criterios de aceptación y casos borde. Empieza con la primera pregunta.',a:['per','fi'],k:[['Actúa como una product owner experta en Spec-Driven Development','per'],['hazme preguntas, una cada vez','fi'],['hasta tener objetivos, criterios de aceptación y casos borde','fi'],['Empieza con la primera pregunta','fi']],w:'El rol da criterio a las preguntas, y la IA dirige la entrevista hasta cumplir la condición.',tip:'Cierra con el formato: «al terminar, redacta la spec con la plantilla del equipo».'},
+{t:'Cada vez que te pida refactorizar código, propón antes una versión mejorada de mi petición que concrete qué quiero mejorar (legibilidad, rendimiento o testabilidad) y qué comportamiento no se puede romper.',a:['qr'],k:[['Cada vez que te pida refactorizar código','qr'],['propón antes una versión mejorada de mi petición','qr']],w:'Una regla que reescribe tus peticiones de refactor para que sean más precisas.',tip:'Añade «y pregúntame si la uso» para no perder el control.'},
+{t:'Resume los cambios de esta pull request para el comité de dirección. Asume que son directivos sin perfil técnico que solo quieren saber impacto y riesgo.',a:['aud'],k:[['Asume que son directivos sin perfil técnico','aud']],w:'Adaptas la salida a la audiencia. Funciona igual con «asume que son…» que con «asume que soy…».',tip:'Limita la extensión: «máximo cinco líneas y un semáforo de riesgo».'},
+{t:'Mi aplicación Spring Boot tarda 40 segundos en arrancar. Antes de darme una solución, genera las preguntas que necesitas sobre dependencias, perfiles activos y configuración de la JVM; después combina mis respuestas para identificar las tres causas más probables.',a:['cv'],k:[['genera las preguntas que necesitas','cv'],['combina mis respuestas para identificar las tres causas más probables','cv']],w:'Las preguntas se generan juntas para afinar una única respuesta: Cognitive Verifier. Si te entrevistara de una en una hasta un objetivo, sería Flipped Interaction.',tip:'Adjunta el log de arranque desde el principio: te ahorra preguntas.'},
+{t:'Quiero migrar nuestra aplicación de AngularJS a Angular 17. Entrevístame sobre el tamaño del código, la cobertura de tests y las dependencias, de una en una, hasta que puedas proponerme un plan de migración por fases.',a:['fi'],k:[['Entrevístame','fi'],['de una en una','fi'],['hasta que puedas proponerme un plan de migración por fases','fi']],w:'La IA conduce la entrevista y para cuando ya puede cumplir el objetivo.',tip:'Añade «hazme la primera pregunta» para que empiece sin rodeos.'},
+{t:'Actúa como una usuaria que no sabe nada de informática y prueba esta pantalla de alta de pacientes: dime qué te confunde y dónde te atascas.',a:['per'],k:[['Actúa como una usuaria que no sabe nada de informática','per']],w:'Ojo: aquí es la IA quien hace de usuaria no técnica, así que es Persona. En Audience Persona, la persona no técnica serías tú.',tip:'Haz una segunda pasada con otro rol: «ahora actúa como experta en UX y propón cambios».'},
+{t:'Cada vez que te pregunte por una librería o framework, sugiere una versión mejor de mi pregunta que compare opciones por licencia, mantenimiento y encaje con nuestro stack. Si la respuesta depende de mi contexto, genera preguntas adicionales y combina mis respuestas antes de recomendar.',a:['qr','cv'],k:[['sugiere una versión mejor de mi pregunta','qr'],['genera preguntas adicionales','cv'],['combina mis respuestas antes de recomendar','cv']],w:'Primero mejora la pregunta (Question Refinement); después la descompone y combina las respuestas (Cognitive Verifier).',tip:'Describe vuestro stack una vez en el prompt y habrá menos preguntas.'},
+{t:'Explica cómo funciona el sistema de permisos de nuestra intranet. Asume que soy un proveedor externo que se incorpora hoy y tiene que modificar ese código mañana.',a:['aud'],k:[['Asume que soy un proveedor externo que se incorpora hoy','aud']],w:'Defines tu perfil y tu urgencia para que la explicación vaya al grano.',tip:'Pide que termine con «los tres ficheros que debes leer primero».'},
+{t:'Actúa como un experto en accesibilidad web (WCAG 2.2). Revisa este formulario HTML y dime qué incumple, ordenado por gravedad. Explícalo asumiendo que soy un desarrollador que nunca ha trabajado con lectores de pantalla.',a:['per','aud'],k:[['Actúa como un experto en accesibilidad web (WCAG 2.2)','per'],['asumiendo que soy un desarrollador que nunca ha trabajado con lectores de pantalla','aud']],w:'El rol aporta el criterio experto y la audiencia ajusta cuánto hay que explicar.',tip:'Pide el código corregido junto a cada incumplimiento.'},
+/* opción A */
+{t:'Documenta cada endpoint de este controlador usando esta plantilla: MÉTODO RUTA · Descripción: DESCRIPCIÓN · Parámetros: PARÁMETROS · Errores: CÓDIGOS. Rellena solo los marcadores en mayúsculas y respeta el formato.',a:['tpl'],k:[['usando esta plantilla','tpl'],['Rellena solo los marcadores en mayúsculas y respeta el formato','tpl']],w:'Fijas la forma exacta de la salida con marcadores que la IA rellena: Template.',tip:'Incluye un endpoint ya documentado como ejemplo y tendrás Template + Few-shot.'},
+{t:'Actúa como un tech lead que revisa pull requests. Devuelve la revisión con esta plantilla: RESUMEN (una línea) · RIESGOS · CAMBIOS OBLIGATORIOS · SUGERENCIAS. Los títulos en mayúsculas son marcadores que debes rellenar.',a:['per','tpl'],k:[['Actúa como un tech lead que revisa pull requests','per'],['con esta plantilla','tpl'],['Los títulos en mayúsculas son marcadores que debes rellenar','tpl']],w:'El rol pone el criterio (Persona) y la plantilla, el formato (Template). Así todas las revisiones salen comparables.',tip:'Añade un límite: «máximo 5 puntos por apartado».'},
+{t:'Quiero montar un entorno local para este monorepo. Sé que necesito Docker Compose, una base de datos PostgreSQL con datos de prueba y variables de entorno. Dame la secuencia completa de pasos, completa los que falten y quita los que sobren.',a:['rec'],k:[['Sé que necesito Docker Compose, una base de datos PostgreSQL con datos de prueba y variables de entorno','rec'],['Dame la secuencia completa de pasos, completa los que falten','rec']],w:'Aportas los pasos que conoces y la IA completa la receta: Recipe.',tip:'Indica tu sistema operativo y versiones para que los comandos sean exactos.'},
+{t:'Quiero publicar mi primera librería interna en el registro npm de la empresa. Sé que tengo que versionarla y configurar el package.json. Dame la secuencia completa con los pasos que faltan. Asume que soy una desarrolladora Java que nunca ha publicado un paquete de npm.',a:['rec','aud'],k:[['Sé que tengo que versionarla y configurar el package.json','rec'],['Dame la secuencia completa con los pasos que faltan','rec'],['Asume que soy una desarrolladora Java que nunca ha publicado un paquete de npm','aud']],w:'Recipe para la secuencia y Audience Persona para que la explique partiendo de lo que ya sabes (Java).',tip:'Pide equivalencias: «compara cada paso con su equivalente en Maven».'},
+{t:'Convierte estos mensajes de commit al formato Conventional Commits, siguiendo estos ejemplos: «arreglo login» → «fix(auth): corrige el error de sesión en el login». «nuevo botón export» → «feat(informes): añade la exportación a CSV». «subo versión de libs» →',a:['few'],k:[['siguiendo estos ejemplos','few'],['«arreglo login» → «fix(auth): corrige el error de sesión en el login»','few'],['«nuevo botón export» → «feat(informes): añade la exportación a CSV»','few']],w:'Pares de entrada → salida que la IA imita en el caso nuevo: Few-shot.',tip:'Incluye un ejemplo de cada tipo (fix, feat, chore) para cubrir todos los casos.'},
+{t:'Genera casos de prueba para la función validarIBAN. Ejemplo 1: entrada «ES9121000418450200051332» → válido. Ejemplo 2: entrada «ES00» → inválido (longitud). Ejemplo 3: entrada vacía → inválido (obligatorio). Sigue el mismo formato y añade 10 casos más, incluidos casos borde.',a:['few'],k:[['Ejemplo 1: entrada «ES9121000418450200051332» → válido','few'],['Sigue el mismo formato','few']],w:'Los ejemplos fijan a la vez el formato y el nivel de detalle esperado: Few-shot.',tip:'Pide al final la salida como tabla parametrizada para tu framework de tests.'},
+{t:'Quiero sincronizar los datos entre nuestras dos bases de datos con un cron cada noche. Si hay otras formas de resolverlo, enuméralas y compara ventajas e inconvenientes con mi propuesta.',a:['alt'],k:[['Si hay otras formas de resolverlo, enuméralas y compara ventajas e inconvenientes','alt']],w:'Pides que la IA cuestione tu enfoque y ponga otras opciones sobre la mesa: Alternative Approaches.',tip:'Da los criterios de comparación: latencia, coste, complejidad operativa.'},
+{t:'Actúa como una arquitecta cloud. Vamos a autenticar nuestras APIs internas con claves fijas en cabecera. Antes de implementarlo, dame alternativas (OAuth2, mTLS…) y compáralas con la mía en seguridad, coste y esfuerzo.',a:['per','alt'],k:[['Actúa como una arquitecta cloud','per'],['dame alternativas','alt'],['compáralas con la mía en seguridad, coste y esfuerzo','alt']],w:'El rol aporta criterio experto y las alternativas evitan casarse con la primera idea.',tip:'Pide una recomendación final justificada para vuestro contexto.'},
+{t:'Necesito elegir cómo gestionar el estado en una app React nueva. Antes de recomendar nada, genera preguntas adicionales sobre el tamaño del equipo y la complejidad de la app, combina mis respuestas y presenta las alternativas viables comparando sus pros y contras.',a:['cv','alt'],k:[['genera preguntas adicionales','cv'],['combina mis respuestas','cv'],['presenta las alternativas viables comparando sus pros y contras','alt']],w:'Primero reúne contexto con subpreguntas (Cognitive Verifier) y después compara opciones (Alternative Approaches).',tip:'Limita a tres alternativas para que la comparación sea útil.'},
+{t:'Quiero redactar las historias de usuario del módulo de notificaciones. Hazme preguntas de una en una hasta tener los roles y sus necesidades, y luego escribe cada historia con esta plantilla: Como ROL, quiero ACCIÓN para BENEFICIO. Hazme la primera pregunta.',a:['fi','tpl'],k:[['Hazme preguntas de una en una','fi'],['hasta tener los roles y sus necesidades','fi'],['con esta plantilla','tpl'],['Hazme la primera pregunta','fi']],w:'La entrevista reúne la información (Flipped Interaction) y la plantilla fija el formato final (Template).',tip:'Añade criterios de aceptación en formato Dado / Cuando / Entonces a la plantilla.'},
+/* opción B */
+{t:'Esta consulta SQL devuelve filas duplicadas cuando hay pedidos con varias líneas. Analiza la consulta razonando paso a paso: primero los JOIN, luego el GROUP BY y por último el filtro. Después propón la corrección.',a:['cot'],k:[['razonando paso a paso','cot']],w:'Pides que explicite el razonamiento intermedio antes de concluir: Chain of Thought.',tip:'Incluye el esquema de las tablas implicadas para que el razonamiento sea correcto.'},
+{t:'Actúa como un ingeniero de rendimiento. Calcula la complejidad temporal de esta función recursiva y explica tu razonamiento antes de dar el resultado en notación O.',a:['per','cot'],k:[['Actúa como un ingeniero de rendimiento','per'],['explica tu razonamiento antes de dar el resultado','cot']],w:'Rol experto más razonamiento explícito: así puedes revisar cada paso del cálculo.',tip:'Pide también una versión optimizada y su nueva complejidad.'},
+{t:'Explícame qué cambia al migrar de Java 17 a Java 21 en nuestro proyecto. Al final, enumera los hechos (versiones, APIs eliminadas, fechas de soporte) que debería verificar en la documentación oficial.',a:['fcl'],k:[['Al final, enumera los hechos (versiones, APIs eliminadas, fechas de soporte) que debería verificar','fcl']],w:'Pides la lista de hechos en los que se apoya la respuesta para comprobarlos: Fact Check List.',tip:'Pide que marque cuáles cree más dudosos.'},
+{t:'Resume las novedades de seguridad de la última versión de Spring Boot. Asume que soy el responsable de sistemas. Al final, añade una lista de los datos que contiene tu respuesta y que habría que comprobar antes de decidir.',a:['aud','fcl'],k:[['Asume que soy el responsable de sistemas','aud'],['añade una lista de los datos que contiene tu respuesta y que habría que comprobar','fcl']],w:'Audiencia definida y lista de hechos a verificar antes de tomar una decisión.',tip:'Con datos que cambian rápido (versiones, CVE), la Fact Check List es casi obligatoria.'},
+{t:'Te voy a pasar funciones de JavaScript una a una; conviértelas a TypeScript con tipos estrictos y sin any. Pídeme la primera función.',a:['afi'],k:[['Pídeme la primera función','afi']],w:'Fijas las reglas y la IA espera tu primer dato: Ask for Input. No te entrevista, así que no es Flipped Interaction.',tip:'Añade que señale cualquier tipo que no haya podido inferir.'},
+{t:'Vas a convertir mensajes de error técnicos en textos para el usuario con esta plantilla: QUÉ HA PASADO · QUÉ PUEDE HACER. Rellena los marcadores en lenguaje sencillo. Pídeme el primer mensaje de error.',a:['tpl','afi'],k:[['con esta plantilla','tpl'],['Rellena los marcadores en lenguaje sencillo','tpl'],['Pídeme el primer mensaje de error','afi']],w:'La plantilla fija la salida y Ask for Input deja la IA esperando el primer dato.',tip:'Define el tono: «tú, frases de menos de 15 palabras».'},
+{t:'Durante esta sesión: cuando escriba /test, genera tests unitarios para el último código que te pase; cuando escriba /doc, añade comentarios JSDoc; cuando escriba /review, revísalo buscando bugs.',a:['menu'],k:[['cuando escriba /test, genera tests unitarios','menu'],['cuando escriba /doc, añade comentarios JSDoc','menu'],['cuando escriba /review, revísalo buscando bugs','menu']],w:'Comandos cortos que disparan acciones: Menu Actions.',tip:'Añade «/ayuda» para que liste los comandos disponibles.'},
+{t:'Cuando escriba «resume», resume el último fichero que te haya pasado en cinco líneas; cuando escriba «riesgos», enumera los riesgos de ese código. Pídeme el primer fichero.',a:['menu','afi'],k:[['Cuando escriba «resume», resume el último fichero','menu'],['cuando escriba «riesgos», enumera los riesgos','menu'],['Pídeme el primer fichero','afi']],w:'Defines un menú (Menu Actions) y la IA espera la primera entrada (Ask for Input).',tip:'Define también qué hacer si escribes un comando que no existe.'},
+/* opción C */
+{t:'Genera un esquema con viñetas del documento de arquitectura de esta aplicación, con un máximo de cinco subpuntos por apartado. Después pregúntame qué apartado quiero desarrollar y crea un esquema nuevo solo para ese apartado.',a:['out'],k:[['Genera un esquema con viñetas','out'],['pregúntame qué apartado quiero desarrollar','out']],w:'Construyes el documento poco a poco, eligiendo qué expandir: Outline Expansion. La pregunta no es una entrevista, solo elige la rama.',tip:'Pide que numere los apartados para elegirlos rápido.'},
+{t:'Vamos a refactorizar este módulo clase a clase. Al final de cada respuesta, repite las reglas de estilo que hemos acordado y pregúntame cuál es la siguiente clase.',a:['tail'],k:[['Al final de cada respuesta, repite las reglas de estilo que hemos acordado','tail']],w:'Una «cola» fija que mantiene vivas las reglas en una conversación larga: Tail Generation.',tip:'Mantén las reglas cortas: la cola se repite en cada respuesta.'},
+{t:'Actúa como mi pair programmer durante toda la sesión. Termina siempre cada respuesta con una línea «Siguiente paso:» que proponga qué hacer después.',a:['per','tail'],k:[['Actúa como mi pair programmer','per'],['Termina siempre cada respuesta','tail']],w:'Rol (Persona) más un cierre fijo en cada respuesta (Tail Generation).',tip:'Pide que el siguiente paso sea accionable en menos de 10 minutos.'},
+{t:'Filtra este log de producción y elimina cualquier dato personal (DNI, correos electrónicos, teléfonos) antes de que lo comparta con el proveedor. Mantén intacto todo lo demás.',a:['sem'],k:[['Filtra este log de producción y elimina cualquier dato personal','sem']],w:'Quitar un tipo de información de un texto: Semantic Filter.',tip:'Para datos sensibles, revisa siempre el resultado: el filtro de la IA no es infalible.'},
+{t:'De este hilo de incidencias, conserva solo los mensajes que describan pasos para reproducir el error y descarta saludos y opiniones. Devuelve el resultado con esta plantilla: PASO N · ACCIÓN · RESULTADO ESPERADO.',a:['sem','tpl'],k:[['conserva solo los mensajes que describan pasos para reproducir el error','sem'],['con esta plantilla','tpl']],w:'El filtro se queda con lo relevante (Semantic Filter) y la plantilla le da forma (Template).',tip:'Pide que marque los pasos ambiguos con «?».'},
+{t:'A partir de ahora, cuando escriba «Usuario 1-* Pedido», quiero decir una relación uno a muchos entre dos entidades, y «Pedido 0-1 Factura», una relación opcional. Con esa notación te describiré el modelo de datos y generarás las migraciones SQL.',a:['meta'],k:[['cuando escriba «Usuario 1-* Pedido», quiero decir una relación uno a muchos','meta']],w:'Defines una notación propia con significado: Meta Language Creation. No dispara acciones, así que no es Menu Actions.',tip:'Pide que te repita la notación entendida antes de generar nada.'},
+{t:'Vamos a jugar a «caza el bug»: tú me enseñas un fragmento de Python con un error sutil, yo intento encontrarlo y me puntúas del 1 al 10. Sube la dificultad cada tres aciertos.',a:['game'],k:[['Vamos a jugar a «caza el bug»','game']],w:'Práctica convertida en juego con reglas y puntuación: Game Play.',tip:'Céntralo en vuestro stack para que la práctica sea transferible.'},
+{t:'Actúa como un entrevistador técnico exigente. Vamos a jugar a una entrevista de system design: las reglas son que me planteas un problema, yo propongo un diseño y tú me pones objeciones hasta que lo defienda o me rinda.',a:['per','game'],k:[['Actúa como un entrevistador técnico exigente','per'],['Vamos a jugar a una entrevista de system design: las reglas son','game']],w:'Rol (Persona) dentro de un juego con reglas (Game Play).',tip:'Al final, pide una valoración con tres puntos de mejora.'},
+{t:'Tienes estas herramientas: ejecutar_tests, leer_fichero y buscar_en_repo. Para arreglar el test que falla en el módulo de pagos, alterna Pensamiento, Acción y Observación hasta que todos los tests pasen.',a:['react'],k:[['Tienes estas herramientas','react'],['alterna Pensamiento, Acción y Observación','react']],w:'Razonar, usar una herramienta y observar el resultado en bucle: ReAct, la base de los agentes como Claude Code.',tip:'Añade límites: «no modifiques los ficheros de test».'},
+{t:'Genera un esquema con viñetas de un manual de onboarding para nuevos desarrolladores del equipo. Asume que somos personas que vienen de otros lenguajes y nunca han visto este repositorio. Luego pregúntame qué punto quiero desarrollar.',a:['out','aud'],k:[['Genera un esquema con viñetas','out'],['Asume que somos personas que vienen de otros lenguajes','aud'],['pregúntame qué punto quiero desarrollar','out']],w:'Esquema expandible (Outline Expansion) adaptado a una audiencia concreta (Audience Persona).',tip:'Pide al final un checklist del primer día.'}];
+const Q=Q_ALL.filter(q=>q.a.every(a=>EN.has(a)));
+const ROUND=15;
+let mode='all',ord,qi,sel,ans,score,fails;
+const qz=document.getElementById('qz'),sc=document.getElementById('sc'),modeEl=document.getElementById('mode');
+const modeIds=()=>mode==='b'?BASIC:P.map(p=>p.id);
+modeEl.innerHTML=[['b','Solo básicos'],['all','Todos los patrones']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
+modeEl.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;modeEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));start()};
+const start=()=>{const ids=new Set(modeIds());const pool=Q.filter(q=>q.a.every(a=>ids.has(a)));
+let o=shuffle(pool);if(mode==='all'){const adv=o.filter(q=>q.a.some(a=>by[a].g==='a')),bas=o.filter(q=>!q.a.some(a=>by[a].g==='a'));o=shuffle([...adv.slice(0,10),...bas.slice(0,ROUND-Math.min(10,adv.length))])}
+ord=o.slice(0,ROUND);qi=0;sel=new Set();ans=false;score=0;fails=Object.fromEntries(P.map(p=>[p.id,0]));renderQ()};
+const chipCls=id=>{if(!ans)return'';const q=ord[qi],inA=q.a.includes(id),s=sel.has(id);return inA&&s?'ok':inA?'miss':s?'bad':''};
+const renderQ=()=>{
+if(qi>=ord.length)return renderEnd();
+const q=ord[qi],ok=ans&&q.a.length===sel.size&&q.a.every(a=>sel.has(a));
+sc.textContent=`${score} / ${qi+(ans?1:0)} aciertos`;
+qz.innerHTML=`<p class="small">Prompt ${qi+1} de ${ord.length} · Puede corresponder a uno o a dos patrones</p>
+<blockquote class="prompt">${ans?mark(q.t,q.k):esc(q.t)}</blockquote>
+${chipRows(modeIds(),id=>`<button class="chip ${chipCls(id)}" style="--c:${col(id)}" data-p="${id}" aria-pressed="${sel.has(id)}" ${ans?'disabled':''}><span class="dot"></span>${by[id].n}</button>`)}
+${ans?`<div class="fb ${ok?'fy':'fn'}"><h3>${ok?'¡Correcto!':'No del todo'}</h3>
+<p><b>Respuesta:</b> ${names(q.a)}</p><p>${q.w}</p><p><b>Para mejorarlo:</b> ${q.tip}</p>
+<div class="legend"><span>Subrayado: frases que delatan cada patrón</span>${ok?'':'<span>Borde discontinuo: te faltó · Tachado: no estaba</span>'}</div></div>`:''}
+<div class="row">${ans?`<button class="btn pri" id="nx">${qi+1<ord.length?'Siguiente':'Ver resultado'}</button>`:`<button class="btn pri" id="ck" ${sel.size?'':'disabled'}>Comprobar</button>`}</div>`;};
+const renderEnd=()=>{
+const rank=P.filter(p=>fails[p.id]>0).sort((a,b)=>fails[b.id]-fails[a.id]),m=Math.max(1,...rank.map(p=>fails[p.id]));
+sc.textContent='';
+qz.innerHTML=`<div class="big">${score}/${ord.length}</div><p class="muted">${score===ord.length?'Pleno. Prueba el nivel 3.':score>=ord.length*.7?'Muy bien. Repasa los patrones de abajo y pasa al nivel 3.':'Repasa en el nivel 1 los patrones que más te cuestan y vuelve a intentarlo.'}</p>
+<h3 style="margin:22px 0 6px;font-size:18px">Dónde más te equivocas</h3><p class="small" style="margin:0 0 8px">Patrones que te faltaron o marcaste de más</p>
+${rank.length?rank.map(p=>`<div class="hbar" style="--c:${col(p.id)}"><span>${p.n}</span><span class="t"><i style="width:${fails[p.id]/m*100}%"></i></span><span>${fails[p.id]}</span></div>`).join(''):'<p class="muted">Ningún fallo en esta ronda.</p>'}
+<div class="row" style="margin-top:20px"><button class="btn pri" id="re">Nueva ronda</button><a class="btn" href="#construye" style="display:inline-flex;align-items:center;text-decoration:none">Ir al nivel 3</a></div>`;};
+qz.addEventListener('click',e=>{const c=e.target.closest('[data-p]');
+if(c&&!ans){const id=c.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);renderQ();qz.querySelector(`[data-p=${id}]`).focus();return}
+if(e.target.id==='ck'){const q=ord[qi];ans=true;const ok=q.a.length===sel.size&&q.a.every(a=>sel.has(a));if(ok)score++;
+q.a.forEach(a=>{if(!sel.has(a))fails[a]++});sel.forEach(s=>{if(!q.a.includes(s))fails[s]++});renderQ()}
+if(e.target.id==='nx'){qi++;sel=new Set();ans=false;renderQ();qz.scrollIntoView({block:'nearest'})}
+if(e.target.id==='re')start()});
+start();
+
+/* ---------- Nivel 3 ---------- */
+const DET={per:/(act[uú]a como|eres (un|una)\b|act as|ponte en el papel)/i,
+qr:/(versi[oó]n (mejor|mejorada)|mejor versi[oó]n|mejora(r)? (mi|la) (pregunta|petici[oó]n)|reformula)/i,
+cv:/(preguntas adicionales|genera (varias |las |unas )?(sub)?preguntas|subpreguntas|combina (mis |las |tus )?respuestas)/i,
+aud:/(asum(e|iendo|id) que (soy|somos|son|el|la|los|las|mi|nuestr)|imagina que soy|como si (yo )?fuera|para (alguien|una persona) (que|sin))/i,
+fi:/(hazme preguntas|pregúntame (lo que|todo|hasta|de una)|entrevístame|primera pregunta|una (pregunta )?(a la|cada|por) vez|de una en una)/i,
+tpl:/(plantilla|marcador|placeholder|respeta (el|este) formato)/i,
+rec:/(s[eé] que (necesito|tengo que|hay que)|completa (los|la) (pasos|secuencia)|pasos que faltan|secuencia completa)/i,
+few:/(→[\s\S]*→|ejemplo 1\b|entrada\s*:|sigue (estos|el patr[oó]n de estos) ejemplos)/i,
+alt:/(alternativas|otras (formas|maneras|opciones)|compara (pros|ventajas))/i,
+cot:/(paso a paso|explica tu razonamiento|muestra tu razonamiento|razona antes)/i,
+fcl:/((hechos|datos|afirmaciones)[^.]{0,100}(verificar|comprobar|contrastar))/i,
+afi:/(p[ií]deme (el|la|los|las) (primer|primera)|espera a que te (d[eé]|pase))/i,
+menu:/(cuando escriba\s+\S+[^.]{0,30},\s*(haz|genera|ejecuta|muestra|añade|revisa|crea|lanza|resume|enumera|busca))/i,
+out:/((esquema|outline)[^.]{0,80}vi[ñn]etas|qu[eé] (vi[ñn]eta|apartado|punto) (quiero )?desarrollar)/i,
+tail:/(al final de cada respuesta|termina (siempre|cada respuesta)|recu[eé]rdame en cada respuesta)/i,
+sem:/(filtra|elimina (cualquier|toda|todo)|conserva solo|qu[ií]tale)/i,
+meta:/(quiero decir|significa que|esta notaci[oó]n)/i,
+game:/(vamos a jugar|juguemos|las reglas (del juego )?son)/i,
+react:/((pensamiento|thought)[\s\S]{0,120}(acci[oó]n|action)[\s\S]{0,120}(observaci[oó]n|observation)|tienes (estas|las siguientes) herramientas)/i};
+const C_ALL=[
+{t:'Explicar código heredado',d:'Has heredado un módulo de cálculo de prestaciones migrado automáticamente de COBOL a Java y tienes que explicárselo al equipo de negocio, que conoce las reglas pero no el código.',rec:['per','aud'],ref:'Actúa como un desarrollador senior que domina COBOL y Java. Explica qué hace este módulo de cálculo de prestaciones, regla a regla. Asume que somos el equipo de negocio: conocemos la normativa, pero no el código. Usa un ejemplo con importes y evita la jerga técnica.',k:[['Actúa como un desarrollador senior que domina COBOL y Java','per'],['Asume que somos el equipo de negocio','aud']],w:'El rol garantiza que la IA entienda bien el código; la audiencia decide el vocabulario de la explicación.'},
+{t:'Spec de una API nueva',d:'Vas a encargar a un proveedor una API de gestión de citas. Quieres que la IA te ayude a escribir la spec sin olvidar nada importante.',rec:['per','fi'],ref:'Actúa como un arquitecto de APIs con experiencia en Spec-Driven Development. Quiero escribir la spec de una API de citas para un proveedor. Hazme preguntas de una en una hasta tener endpoints, modelo de datos, errores, seguridad y criterios de aceptación. Al terminar, redacta la spec en Markdown. Hazme la primera pregunta.',k:[['Actúa como un arquitecto de APIs con experiencia en Spec-Driven Development','per'],['Hazme preguntas de una en una','fi'],['hasta tener endpoints, modelo de datos, errores, seguridad y criterios de aceptación','fi'],['Hazme la primera pregunta','fi']],w:'Tú tienes la información, pero la IA sabe qué preguntar. Flipped Interaction con una condición de parada clara y un entregable final.'},
+{t:'Test intermitente',d:'Un test end-to-end falla una de cada cinco veces en el pipeline y no sabes por qué.',rec:['per','cv'],ref:'Actúa como un ingeniero de QA experto en tests inestables. Antes de proponer una causa, genera las preguntas adicionales que necesitas sobre el entorno, los datos de prueba, los tiempos de espera y el paralelismo. Después combina mis respuestas para darme las tres causas más probables y cómo confirmar cada una.',k:[['Actúa como un ingeniero de QA experto en tests inestables','per'],['genera las preguntas adicionales que necesitas','cv'],['combina mis respuestas para darme las tres causas más probables','cv']],w:'Una sola pregunta («¿por qué falla?») que necesita contexto: Cognitive Verifier. El rol enfoca qué subpreguntas hacer.'},
+{t:'Peticiones vagas del equipo',d:'Tu equipo pide código a la IA con prompts como «hazme un CRUD». Quieres una instrucción fija que les ayude a pedir mejor.',rec:['qr'],ref:'Cada vez que te pida generar código, sugiere una versión mejor de mi petición que concrete lenguaje y versión, framework, restricciones, criterios de aceptación y cómo se va a probar. Pregúntame si quiero usar tu versión antes de generar nada.',k:[['Cada vez que te pida generar código','qr'],['sugiere una versión mejor de mi petición','qr']],w:'Una regla permanente que mejora cada petición: Question Refinement. Es ideal para instrucciones de proyecto o un CLAUDE.md.'},
+{t:'Hallazgos de seguridad para dirección',d:'Has revisado una pull request antes de pasarla a producción y tienes que trasladar los hallazgos de seguridad a la dirección del área.',rec:['per','aud'],ref:'Actúa como un auditor de seguridad experto en OWASP Top 10. Revisa esta pull request. Presenta los hallazgos asumiendo que el lector es la dirección del área: sin jerga, con el impacto para el negocio, el nivel de riesgo y la decisión que necesitas de ellos.',k:[['Actúa como un auditor de seguridad experto en OWASP Top 10','per'],['asumiendo que el lector es la dirección del área','aud']],w:'La revisión necesita criterio experto (Persona) y el resultado, un lector concreto (Audience Persona).'},
+{t:'Documentar 30 endpoints',d:'Necesitas que la IA documente los 30 endpoints de una API heredada, todos con el mismo formato, para pegarlos en la wiki.',rec:['tpl','few'],ref:'Documenta cada endpoint con esta plantilla: MÉTODO RUTA · Descripción: DESCRIPCIÓN · Errores: CÓDIGOS. Rellena solo los marcadores en mayúsculas. Ejemplo 1: GET /citas/{id} · Descripción: devuelve una cita por su identificador · Errores: 404 si no existe. Sigue el mismo formato con el resto.',k:[['con esta plantilla','tpl'],['Rellena solo los marcadores en mayúsculas','tpl'],['Ejemplo 1: GET /citas/{id}','few'],['Sigue el mismo formato','few']],w:'La plantilla da la estructura y el ejemplo resuelto fija el nivel de detalle: la salida más predecible posible.'},
+{t:'Elegir estrategia de caché',d:'Has pensado cachear con Redis las respuestas de una API lenta, pero no quieres casarte con la primera idea.',rec:['per','alt'],ref:'Actúa como una arquitecta de software experta en rendimiento. Quiero cachear con Redis las respuestas de esta API lenta. Si hay otras formas de resolverlo (caché HTTP, vistas materializadas, CDN…), enuméralas y compara ventajas e inconvenientes con mi propuesta en coste, complejidad y riesgo de datos obsoletos.',k:[['Actúa como una arquitecta de software experta en rendimiento','per'],['Si hay otras formas de resolverlo','alt'],['compara ventajas e inconvenientes con mi propuesta','alt']],w:'Alternative Approaches evita el sesgo de la primera solución; el rol hace que la comparación sea experta.'},
+{t:'Pasos de despliegue',d:'Sabes que para desplegar tu servicio en Kubernetes necesitas un Dockerfile, un Deployment y un Ingress, pero seguro que se te escapa algo.',rec:['rec'],ref:'Quiero desplegar este servicio en Kubernetes. Sé que necesito un Dockerfile, un Deployment y un Ingress. Dame la secuencia completa de pasos, completa los que falten (secretos, health checks, límites de recursos…) y quita los innecesarios.',k:[['Sé que necesito un Dockerfile, un Deployment y un Ingress','rec'],['Dame la secuencia completa de pasos, completa los que falten','rec']],w:'Aportas lo que sabes y la IA rellena los huecos: Recipe.'},
+{t:'Actualizar una librería crítica',d:'Tienes que decidir si actualizar una librería crítica a una versión mayor y quieres un análisis fiable.',rec:['cot','fcl'],ref:'Analiza el impacto de actualizar esta librería de la versión 2 a la 3 en nuestro código razonando paso a paso: primero las APIs que usamos, luego las que cambian y por último el esfuerzo estimado. Al final, enumera los hechos (versiones, APIs eliminadas, fechas) que debería verificar en la documentación oficial.',k:[['razonando paso a paso','cot'],['Al final, enumera los hechos (versiones, APIs eliminadas, fechas) que debería verificar','fcl']],w:'El razonamiento explícito hace revisable el análisis y la lista de hechos te dice qué contrastar antes de decidir.'},
+{t:'Atajos para una sesión de revisión',d:'Vas a pasar la tarde revisando código con la IA y quieres atajos para las tareas repetitivas sin perder el hilo.',rec:['menu','tail'],ref:'Durante esta sesión, cuando escriba /test, genera tests unitarios del último código; cuando escriba /doc, añade comentarios JSDoc; cuando escriba /review, busca bugs y malas prácticas. Al final de cada respuesta, recuérdame los comandos disponibles.',k:[['cuando escriba /test, genera tests unitarios','menu'],['cuando escriba /doc, añade comentarios JSDoc','menu'],['Al final de cada respuesta, recuérdame los comandos disponibles','tail']],w:'El menú da los atajos y la cola mantiene los comandos a la vista en una conversación larga.'},
+{t:'Compartir logs con un proveedor',d:'Un proveedor te pide los logs de producción de una incidencia, pero contienen datos personales.',rec:['sem'],ref:'Filtra este log y elimina cualquier dato personal (DNI, nombres, correos y teléfonos), sustituyéndolo por [ANONIMIZADO]. Conserva intactos los timestamps, los códigos de error y las trazas.',k:[['Filtra este log y elimina cualquier dato personal','sem']],w:'Semantic Filter: quitar un tipo de información y dejar el resto. Revisa siempre el resultado antes de enviarlo.'},
+{t:'Agente que arregla tests',d:'Quieres que un agente con acceso a herramientas arregle un test que falla, de forma trazable.',rec:['react'],ref:'Tienes estas herramientas: ejecutar_tests, leer_fichero y editar_fichero. Para arreglar el test que falla, alterna Pensamiento (qué crees que pasa), Acción (qué herramienta usas) y Observación (qué resultado obtienes) hasta que pase. No edites ficheros de test.',k:[['Tienes estas herramientas','react'],['alterna Pensamiento (qué crees que pasa), Acción (qué herramienta usas) y Observación','react']],w:'ReAct deja rastro de cada decisión del agente, así puedes auditar qué hizo y por qué.'},
+{t:'Formación en seguridad para juniors',d:'Quieres que los juniors del equipo practiquen la detección de vulnerabilidades de forma entretenida.',rec:['game','aud'],ref:'Vamos a jugar a «encuentra la vulnerabilidad»: me enseñas un fragmento de código con un fallo del OWASP Top 10, yo intento encontrarlo y me puntúas. Asume que somos desarrolladores junior: explica cada fallo con un ejemplo de ataque sencillo.',k:[['Vamos a jugar a «encuentra la vulnerabilidad»','game'],['Asume que somos desarrolladores junior','aud']],w:'El juego da motivación y estructura; la audiencia ajusta la dificultad y las explicaciones.'}];
+const C=C_ALL.filter(c=>c.rec.every(r=>EN.has(r)));
+let ci=0;const cs=document.getElementById('cases'),bd=document.getElementById('build');
+const drafts=store.get('drafts',{}),bsel=C.map(()=>new Set());const shown=new Set();
+const renderCases=()=>{cs.innerHTML=C.map((c,i)=>`<button class="case" data-c="${i}" aria-current="${i===ci}">${c.t}${shown.has(i)?'<span class="done">✓ Revisado</span>':''}</button>`).join('')};
+const renderBuild=res=>{const c=C[ci],s=bsel[ci];
+bd.innerHTML=`<p class="small">Caso ${ci+1} de ${C.length}</p><p class="scen">${c.d}</p>
+<div class="lbl" style="--c:var(--ink)">1. ¿Qué patrones combinarías?</div>
+${chipRows(P.map(p=>p.id),id=>`<button class="chip" style="--c:${col(id)}" data-b="${id}" aria-pressed="${s.has(id)}"><span class="dot"></span>${by[id].n}</button>`)}
+<label class="lbl" for="ta" style="--c:var(--ink);display:block">2. Escribe tu prompt</label>
+<textarea id="ta" placeholder="Escribe aquí tu prompt…"></textarea>
+<div class="row" style="margin-top:12px"><button class="btn pri" id="an">Analizar y comparar</button>${ci+1<C.length?'<button class="btn" id="nc">Siguiente caso</button>':''}</div>
+<div class="res" id="res"></div>`;
+document.getElementById('ta').value=drafts[ci]||'';if(res)analyze()};
+const analyze=()=>{const c=C[ci],s=bsel[ci],txt=document.getElementById('ta').value;
+const extra=P.map(p=>p.id).filter(id=>!c.rec.includes(id)&&!s.has(id)&&txt.trim()&&DET[id].test(txt));
+const ids=P.map(p=>p.id).filter(id=>c.rec.includes(id)||s.has(id)||extra.includes(id));
+const okSel=c.rec.length===s.size&&c.rec.every(r=>s.has(r));
+shown.add(ci);renderCases();
+document.getElementById('res').innerHTML=`<div class="fb ${okSel?'fy':'fn'}"><h3>${okSel?'Buena elección de patrones':'Combinación recomendada: '+names(c.rec)}</h3><p>${c.w}</p></div>
+<table class="stack"><thead><tr><th>Patrón</th><th>Recomendado</th><th>Lo elegiste</th><th>Señal en tu texto</th></tr></thead><tbody>
+${ids.map(id=>{const d=txt.trim()&&DET[id].test(txt);return`<tr><td style="color:${col(id)};font-weight:700">${by[id].n}</td><td>${c.rec.includes(id)?'<span class="y">Sí</span>':'<span class="n">No</span>'}</td><td>${s.has(id)?'Sí':'No'}</td><td>${d?'<span class="y">✓ Detectada</span>':`<span class="${c.rec.includes(id)?'n':''}">No encontrada</span><br><span class="small">Prueba con ${by[id].tell}</span>`}</td></tr>`}).join('')}
+</tbody></table>
+<div class="lbl" style="--c:var(--ink)">Prompt de referencia</div><blockquote class="prompt" style="margin-top:6px">${mark(c.ref,c.k)}</blockquote>
+<p class="small">La detección busca frases típicas de cada patrón; es orientativa, no una nota. Compara la estructura con la referencia.</p>`};
+cs.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ci=+b.dataset.c;renderCases();renderBuild(shown.has(ci))});
+bd.addEventListener('click',e=>{const ch=e.target.closest('[data-b]');
+if(ch){const s=bsel[ci],id=ch.dataset.b;s.has(id)?s.delete(id):s.add(id);ch.setAttribute('aria-pressed',s.has(id));return}
+if(e.target.id==='an')analyze();
+if(e.target.id==='nc'){ci++;renderCases();renderBuild(shown.has(ci));bd.scrollIntoView({block:'nearest'})}});
+bd.addEventListener('input',e=>{if(e.target.id==='ta'){drafts[ci]=e.target.value;store.set('drafts',drafts)}});
+renderCases();renderBuild();
+
+/* ---------- navegación ---------- */
+const views=['aprende','identifica','construye'];
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'aprende';
+views.forEach(x=>document.getElementById(x).hidden=x!==v);
+document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+}
+</script>
+</body>
+</html>
